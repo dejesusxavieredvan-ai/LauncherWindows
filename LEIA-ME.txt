@@ -1,0 +1,46 @@
+LAUNCHER WINDOWS (APK) v3
+
+O QUE TEM
+ - Gaveta de apps: TODOS os apps do celular (icone real) em Iniciar. Tocar abre o app;
+   segurar o dedo fixa/desafixa na area de trabalho. Lista atualiza ao abrir o menu.
+ - Janela "Permissoes": arquivos, Shizuku, launcher padrao e apps detectados, com botoes.
+ - Shizuku: janela Desempenho tem "Permitir Shizuku" (o launcher pede a permissao ao Shizuku),
+   "Reconectar", "Iniciar com root" e "Abrir Shizuku", com diagnostico (instalado / servico / permissao).
+ - Desempenho: resolucao (ajusta densidade e volta sozinha em 15 s se nao tocar em Manter),
+   taxa de atualizacao, animacoes, limpar RAM, Turbo e Game Turbo por jogo.
+ - "Apps do celular em janela" (beta): com Shizuku, abre apps em janela flutuante (freeform).
+   Depende do Android/fabricante; se nao suportar, abre normal.
+ - Explorador real estilo Windows 11 (barra lateral): abrir, criar pasta, renomear, copiar,
+   mover, colar, excluir. Sites e jogos abrem em janelas DENTRO do launcher.
+ - Escolha de foto, GIF e video de fundo pelo seletor nativo do Android (fica salvo).
+ - Login estilizado (4 estilos; o 2 segue a sua referencia anime), foto de perfil, nome e fundo do login.
+ - Barra flutuante (dock), tema claro, widgets, Meu Computador com armazenamento/RAM reais.
+ - Icone: sua imagem "Launcher Windows" (res/mipmap-*, res/drawable-nodpi).
+
+COMO GERAR O APK PELO CELULAR (Termux + GitHub)
+0) Baixe o zip do chat. No Termux:
+     termux-setup-storage
+     pkg install git unzip
+     cp ~/storage/downloads/LauncherWindows-projeto.zip ~/
+     cd ~ && unzip -o LauncherWindows-projeto.zip && cd LauncherWindows
+1) No GitHub crie um repositorio VAZIO (ex.: launcher-windows) e um token
+   (Settings > Developer settings > Personal access tokens > Tokens (classic))
+   com as permissoes "repo" E "workflow".
+2) Rode:   ./enviar-github.sh      (ele pergunta usuario, repositorio e token)
+3) No GitHub, aba Actions > "Build APK". Em 3-5 min baixe o artefato
+   "launcher-windows-apk" (zip com app-debug.apk) e instale.
+   Se o build falhar, abra o passo que ficou vermelho e me mande o texto do erro.
+4) Tela inicial: Configuracoes > Apps > Apps padrao > App de tela inicial > Launcher Windows
+   (ou use o botao em Permissoes).
+
+PRIMEIRO USO
+ - Arquivos: Permissoes > Permitir (ative "Permitir gerenciamento de todos os arquivos").
+   Em alguns Android essa opcao aparece em Configuracoes > Apps > Acesso especial > Todos os arquivos.
+ - Shizuku: instale e inicie o servico no app Shizuku. No launcher: Desempenho > Permitir Shizuku.
+   Se aparecer "negada antes", libere o Launcher Windows dentro do app Shizuku.
+   Se o launcher nao detectar, toque em Reconectar (ou reabra o launcher depois de iniciar o Shizuku).
+ - Se a resolucao ficar estranha: Desempenho > Resolucao > Nativa.
+
+SEGURANCA
+ - A ponte JS (AndroidBridge) existe so na tela do launcher, nunca nos sites.
+ - O launcher nao cria armazenamento novo: arquivos continuam no celular/SD.
