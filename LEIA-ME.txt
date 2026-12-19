@@ -1,4 +1,20 @@
-LAUNCHER WINDOWS (APK) v3
+LAUNCHER WINDOWS (APK) v4 - TEMA ROXO MINIMALISTA
+
+NOVIDADES DA v4
+ - Visual roxo escuro em tudo: login, tela inicial, menu, configuracoes, painel rapido,
+   arquivos, desempenho, janelas, multitarefa e menu de energia.
+ - Login: foto de perfil da galeria, Criar PIN, Entrar sem PIN (funciona de verdade) e botao de energia.
+   Nenhum nome pessoal aparece.
+ - Menu de apps: pesquisa, Todos os apps, Recentes, Favoritos (segure o dedo no app), Configuracoes, Sobre.
+ - Configuracoes: Sistema, Personalizacao, Aplicativos, Contas, Privacidade e Sobre, com busca.
+ - Painel rapido (toque no Wi-Fi/bateria/relogio da barra): Wi-Fi, Bluetooth, dados, aviao, brilho, modo escuro.
+   Com o Shizuku permitido alterna direto; sem ele abre a tela do sistema.
+ - Desempenho: modos Economia / Equilibrado / Desempenho / Maximo, taxa de quadros, resolucao com volta
+   automatica, animacoes, limpar RAM e cache, captura e gravacao de tela, Nao perturbe, Game Turbo por jogo.
+   Cada comando mostra se funcionou. CORRIGIDO: o Game Turbo usava "--mode performance" (o Android exige
+   numero); agora usa "--mode 2".
+ - Visao geral das janelas abertas com Fechar tudo.
+
 
 O QUE TEM
  - Gaveta de apps: TODOS os apps do celular (icone real) em Iniciar. Tocar abre o app;

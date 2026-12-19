@@ -1,6 +1,12 @@
 package com.launcherwindows
 
 import android.Manifest
+import android.bluetooth.BluetoothManager
+import android.content.IntentFilter
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
+import android.net.wifi.WifiManager
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
@@ -446,6 +452,105 @@ class MainActivity : Activity() {
         fun cpuStat(): String = try {
             File("/proc/stat").bufferedReader().use { it.readLine() ?: "" }
         } catch (e: Exception) { "" }
+
+        // ---------- painel rapido / sistema ----------
+        @JavascriptInterface
+        fun battery(): String {
+            val i = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val lv = i?.getIntExtra("level", -1) ?: -1
+            val sc = i?.getIntExtra("scale", 100) ?: 100
+            val st = i?.getIntExtra("status", 0) ?: 0
+            val tp = i?.getIntExtra("temperature", 0) ?: 0
+            val vt = i?.getIntExtra("voltage", 0) ?: 0
+            return JSONObject().put("level", if (lv >= 0 && sc > 0) lv * 100 / sc else -1)
+                .put("temp", tp / 10.0).put("volt", vt).put("charging", st == 2 || st == 5).toString()
+        }
+
+        @JavascriptInterface
+        fun qsState(): String {
+            val o = JSONObject()
+            o.put("wifi", try { (applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).isWifiEnabled } catch (e: Throwable) { false })
+            o.put("bt", try { (getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter?.isEnabled ?: false } catch (e: Throwable) { false })
+            o.put("data", try { Settings.Global.getInt(contentResolver, "mobile_data", 1) == 1 } catch (e: Throwable) { true })
+            o.put("air", try { Settings.Global.getInt(contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1 } catch (e: Throwable) { false })
+            o.put("bright", try { Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128) } catch (e: Throwable) { 128 })
+            o.put("auto", try { Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == 1 } catch (e: Throwable) { false })
+            o.put("night", (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+            return o.toString()
+        }
+
+        @JavascriptInterface
+        fun openSys(n: String) = runOnUiThread {
+            try {
+                val i = when (n) {
+                    "wifi" -> Intent(Settings.ACTION_WIFI_SETTINGS)
+                    "bt" -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                    "data" -> Intent(Settings.ACTION_WIRELESS_SETTINGS)
+                    "air" -> Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)
+                    "display" -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
+                    "sound" -> Intent(Settings.ACTION_SOUND_SETTINGS)
+                    "battery" -> Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
+                    "notif" -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    "camera" -> Intent("android.media.action.STILL_IMAGE_CAMERA")
+                    else -> Intent(Settings.ACTION_SETTINGS)
+                }
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
+            } catch (e: Exception) { toast("Não foi possível abrir") }
+        }
+
+        @JavascriptInterface
+        fun setBright(v: Int): Boolean = try {
+            if (Settings.System.canWrite(this@MainActivity)) {
+                Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0)
+                Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, v.coerceIn(1, 255))
+                true
+            } else false
+        } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun setAutoBright(on: Boolean): Boolean = try {
+            if (Settings.System.canWrite(this@MainActivity)) {
+                Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, if (on) 1 else 0)
+                true
+            } else false
+        } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun askWrite() = runOnUiThread {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$packageName")))
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun getVol(): String {
+            val a = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            return JSONObject().put("v", a.getStreamVolume(AudioManager.STREAM_MUSIC))
+                .put("max", a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)).toString()
+        }
+
+        @JavascriptInterface
+        fun setVol(v: Int) {
+            try {
+                (getSystemService(Context.AUDIO_SERVICE) as AudioManager).setStreamVolume(AudioManager.STREAM_MUSIC, v, 0)
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun torch(on: Boolean): Boolean = try {
+            val cm = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val id = cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
+            if (id == null) false else { cm.setTorchMode(id, on); true }
+        } catch (e: Throwable) { false }
+
+        @Suppress("DEPRECATION")
+        @JavascriptInterface
+        fun about(): String {
+            val v = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }
+            return JSONObject().put("model", Build.MODEL).put("brand", Build.MANUFACTURER)
+                .put("android", Build.VERSION.RELEASE).put("sdk", Build.VERSION.SDK_INT).put("ver", v).toString()
+        }
 
         // ---------- Shizuku ----------
         @Suppress("DEPRECATION")
